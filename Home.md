@@ -48,6 +48,7 @@ As for the rest of the components; the ultrasonic sensor and the Thumper, they w
 The Thumper and Ultrasonic sensor will have been interfaced with the Nucleo board and collision detection will be implemented. Moreover, the ESP32 will be fully set up as a Web Server and will be able to send commands to the STM32 Nucleo board
 
 First Milestone Presentation : https://docs.google.com/presentation/d/1OQQXsisk6SB1XgCQbiQe7gR93MhARVd4SI-cFT2MtQY/edit?usp=sharing 
+
 First Milestone Demonstration Video  : https://drive.google.com/file/d/1QzDMmZHw31ReJ2SKILQf3wvZH0YZNq7R/view?usp=sharing 
 
 #### MS2 - Full System Integration & Implementation of Extra Features
