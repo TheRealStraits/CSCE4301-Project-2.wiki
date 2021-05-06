@@ -28,7 +28,6 @@ As for the rest of the components; the ultrasonic sensor and the Thumper, they w
 
 ### Inputs
 
-- Movement commands from the cloud in the form of JSON Objects
 - Movement commands from the Web Server
 
 ### Processing 
@@ -45,19 +44,33 @@ As for the rest of the components; the ultrasonic sensor and the Thumper, they w
 
 ## Project Milestones
 
-#### MS1 - Full Hardware Interfacing (Ultrasonic Sensor & Dagu Thumper) 
-The Thumper and Ultrasonic sensor will have been interfaced with the Nucleo board and collision detection will be implemented
-#### MS2 - Web Server Setup and ESP Interfacing
-The ESP32 will be fully set up as a Web Server and will be able to send commands to the STM32 Nucleo board
-#### MS3 - Full System Integration & Cloud Integration
-The entire system will be integrated together and we will have implemented and set up the cloud control in the ESP32
+#### MS1 - Full Hardware Interfacing (Ultrasonic Sensor & Dagu Thumper) &  Web Server Setup and ESP Interfacing
+The Thumper and Ultrasonic sensor will have been interfaced with the Nucleo board and collision detection will be implemented. Moreover, the ESP32 will be fully set up as a Web Server and will be able to send commands to the STM32 Nucleo board
+#### MS2 - Full System Integration & Implementation of Extra Features
+The entire system will be integrated together and we will have implemented and set up the additional Thumper features such as the indicator LEDs and the speed setting feature.
 
 ## System Features
 
 - Thumper control via a Web Server using the ESP32
-- Thumper control via a Cloud Server using an IoT cloud service
-- Thumper monitoring via a Web Server using the ESP32
 - Thumper collision avoidance using the ultrasonic sensor
+- Thumper speed control via the Web Server
+- DIrection indication
+
+## Implementation
+
+### Dagu Thumper & Ultrasonic Sensor
+In order to interface both of these components to the STM32 Microcontroller, we had to set up one UART communication that will transmit the commands to the Thumper and two GPIO input pins; one for input capture and one as an output (Trigger for the USS). The way in which the loop works is that the USS is triggered every couple of seconds in order to scan for potential collisions. A second UART communication is established in order to communicate with ESP32 (namely receive command bytes to be executed by the Thumper). Once an interrupt is issues by the ESP connected UART, the STM reads the character and based on what the character is ('F' for forwards, 'S' for stop ... etc.), the STM will send the appropriate commands. Essentially, the STM controls each pair of Thumper motors individually. If the STM receives a character 'F' then it will send the address of the right pair of motors to go at a certain speed, and then send the address of the second pari of motors followed by their required speed (which is the same as the first pair since we would like to move forward). Finally, if the USS detects a distance that is less than 18cm, it will override the communication from the UART and issue its own commands to the Thumper ordering it to stop.
+
+### ESP32 Web Server
+The ESP32 is set up as a HTTP Web Server that stores a webpage containing the User Interface that will be used to control the Thumper. The ESP starts by establishing a WiFi connection with the local network in order to obtain an IP address with which to connect to it. After the connection has been established, the ESP will then proceed to listen to any requests or connections made by other devices. If a request for connection is made and an HTTP GET request is sent, the ESP will process the request and evaluate the command that has been selected. Based on this command it will write a byte into its serial communication bus with the STM representing the command. If the same commands is issued continuously through a long press, the ESP will write several of the same bytes to the STM in order to indicate an increase in the speed of the Thumper.
+
+## Technical Difficulties
+
+- Linking the ESP32 & the STM32 together using UART
+- Operating the Dagu Thumper
+- Setting up different interrupt priorities
+- Operating two serial communications on the ESP32/ESP8266
+- Implementing Bluetooth instead of WiFi
 
 ## Required Components
 
